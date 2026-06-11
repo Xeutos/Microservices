@@ -45,4 +45,33 @@ public class BffController {
                 .retrieve()
                 .bodyToMono(UserDto.class);
     }
+
+    @GetMapping("/messages")
+    public Mono<List<MessageDto>> getMessages(
+            @RegisteredOAuth2AuthorizedClient("authservice")
+            OAuth2AuthorizedClient client) {
+
+        return webClient
+                .get()
+                .uri("http://localhost:8082")
+                .headers(h -> h.setBearerAuth(client.getAccessToken().getTokenValue()))
+                .retrieve()
+                .bodyToFlux(MessageDto.class)
+                .collectList();
+    }
+
+    @PostMapping("/messages")
+    public Mono<MessageDto> sendMessage(
+            @RequestBody SendMessageRequest request,
+            @RegisteredOAuth2AuthorizedClient("authservice")
+            OAuth2AuthorizedClient client) {
+
+        return webClient
+                .post()
+                .uri("http://localhost:8082")
+                .headers(h -> h.setBearerAuth(client.getAccessToken().getTokenValue()))
+                .bodyValue(request)
+                .retrieve()
+                .bodyToMono(MessageDto.class);
+    }
 }

@@ -22,4 +22,4 @@ services:
       POSTGRES_PASSWORD: root
       POSTGRES_DB: message_db
     ports:
-      - "5433:5433"
+      - "5433:5432"
