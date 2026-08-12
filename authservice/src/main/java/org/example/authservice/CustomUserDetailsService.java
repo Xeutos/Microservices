@@ -17,15 +17,18 @@ public class CustomUserDetailsService
     }
 
     @Override
-    public UserDetails loadUserByUsername(
-            String username) {
+    public UserDetails loadUserByUsername(String username) {
+
+        System.out.println("LOGIN ATTEMPT: " + username);
 
         UserDto user =
                 userClient.findByUsername(username);
 
+        System.out.println("USER FROM DB: " + user);
+
         return User.builder()
                 .username(user.username())
-                .password(user.password()) // already BCrypt encoded
+                .password(user.password())
                 .authorities(
                         user.roles()
                                 .stream()

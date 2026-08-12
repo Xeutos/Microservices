@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -65,14 +66,15 @@ public class AuthConfig {
 
     @Bean
     @Order(2)
-    public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) {
+    public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
 
-        return http
+        http
                 .authorizeHttpRequests(auth -> auth
                         .anyRequest().authenticated()
                 )
-                .formLogin(Customizer.withDefaults())
-                .build();
+                .formLogin(Customizer.withDefaults());
+
+        return http.build();
     }
 
     @Bean
@@ -87,28 +89,8 @@ public class AuthConfig {
                 .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
                 .redirectUri(redirectUri)
                 .scope("openid")
-                .scope("profile")
-                .scope("read")
                 .build();
         return new InMemoryRegisteredClientRepository(client);
-    }
-
-    @Bean
-    JwtAuthenticationConverter jwtAuthenticationConverter() {
-
-        JwtGrantedAuthoritiesConverter converter =
-                new JwtGrantedAuthoritiesConverter();
-
-        converter.setAuthoritiesClaimName("roles");
-        converter.setAuthorityPrefix("");
-
-        JwtAuthenticationConverter jwtConverter =
-                new JwtAuthenticationConverter();
-
-        jwtConverter.setJwtGrantedAuthoritiesConverter(
-                converter);
-
-        return jwtConverter;
     }
 
     @Bean

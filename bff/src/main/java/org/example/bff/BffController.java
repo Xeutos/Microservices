@@ -33,14 +33,11 @@ public class BffController {
 
     @PostMapping("/users")
     public Mono<UserDto> createUser(
-            @RequestBody CreateUserRequest request,
-            @RegisteredOAuth2AuthorizedClient("authservice")
-            OAuth2AuthorizedClient client) {
+            @RequestBody CreateUserRequest request) {
 
         return webClient
                 .post()
                 .uri("http://localhost:8081/users")
-                .headers(h -> h.setBearerAuth(client.getAccessToken().getTokenValue()))
                 .bodyValue(request)
                 .retrieve()
                 .bodyToMono(UserDto.class);

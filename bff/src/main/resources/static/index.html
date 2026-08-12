@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BFF Test Client</title>
+</head>
+<body>
+
+<h1>BFF Test Client</h1>
+
+<h2>Authentication</h2>
+
+<button onclick="login()">Login</button>
+
+<hr>
+
+<h2>Create User</h2>
+
+<input id="username" placeholder="username">
+<input id="password" type="password" placeholder="password">
+<input id="roles" placeholder="USER,ADMIN">
+
+<button id="createUserBtn">Create User</button>
+
+<hr>
+
+<h2>Users</h2>
+
+<button id="loadUsersBtn">Load Users</button>
+
+<pre id="usersResult"></pre>
+
+<hr>
+
+<h2>Send Message</h2>
+
+<input id="messageBody" placeholder="message">
+
+<button id="sendMessageBtn">Send Message</button>
+
+<hr>
+
+<h2>Messages</h2>
+
+<button id="loadMessagesBtn">Load Messages</button>
+
+<pre id="messagesResult"></pre>
+
+<script>
+    console.log("script loaded");
+
+    function login() {
+        window.location.href =
+            "http://localhost:8080/oauth2/authorization/authservice";
+    }
+
+    const API = "http://localhost:8080/api/v1";
+
+    document.getElementById("loadUsersBtn").onclick = async () => {
+        const response = await fetch(`${API}/users`, {
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            alert(`HTTP ${response.status}`);
+            return;
+        }
+
+        const data = await response.json();
+
+        document.getElementById("usersResult").textContent =
+            JSON.stringify(data, null, 2);
+    };
+
+    document.getElementById("createUserBtn").onclick = async () => {
+
+        const payload = {
+            username: document.getElementById("username").value,
+            password: document.getElementById("password").value,
+            roles: document.getElementById("roles")
+                .value
+                .split(",")
+                .map(r => r.trim())
+                .filter(r => r)
+        };
+
+        const response = await fetch(`${API}/users`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "include",
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            alert(`HTTP ${response.status}`);
+            return;
+        }
+
+        const data = await response.json();
+
+        console.log(data);
+        alert("User created");
+    };
+
+    document.getElementById("loadMessagesBtn").onclick = async () => {
+
+        const response = await fetch(`${API}/messages`, {
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            alert(`HTTP ${response.status}`);
+            return;
+        }
+
+        const data = await response.json();
+
+        document.getElementById("messagesResult").textContent =
+            JSON.stringify(data, null, 2);
+    };
+
+    document.getElementById("sendMessageBtn").onclick = async () => {
+
+        const payload = {
+            messageBody: document.getElementById("messageBody").value
+        };
+
+        const response = await fetch(`${API}/messages`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "include",
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            alert(`HTTP ${response.status}`);
+            return;
+        }
+
+        const data = await response.json();
+
+        console.log(data);
+        alert("Message sent");
+    };
+
+</script>
+
+</body>
+</html>

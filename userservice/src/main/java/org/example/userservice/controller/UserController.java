@@ -20,13 +20,11 @@ public class UserController {
         this.service = service;
     }
 
-    @PreAuthorize("hasRole('USER')")
     @GetMapping
     public List<User> getALL() {
         return service.getALL();
     }
 
-    @PreAuthorize("hasRole('USER')")
     @GetMapping("/{id}")
     public User get(
             @PathVariable UUID id) {
@@ -36,13 +34,9 @@ public class UserController {
     @PostMapping
     public User create(
             @RequestBody CreateUserRequest request) {
-        return service.create(
-                request.username(),
-                request.password(),
-                request.roles());
+        return service.create(request);
     }
 
-    @PreAuthorize("hasRole('USER')")
     @PutMapping("/{id}")
     public User update(
             @PathVariable UUID id,
@@ -50,16 +44,14 @@ public class UserController {
 
         return service.update(
                 id,
-                request.username(),
-                request.roles());
+                request.username()
+        );
     }
 
-    @PreAuthorize("hasRole('USER')")
     @DeleteMapping("/{id}")
     public void delete(
             @PathVariable UUID id) {
 
         service.delete(id);
     }
-
 }
